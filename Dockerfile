@@ -5,7 +5,7 @@ RUN cd frontend && npm ci
 COPY frontend/*.js frontend/*.mjs ./frontend/
 RUN cd frontend && npm run build
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/data
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 knowledge && useradd --uid 10001 --gid knowledge --no-create-home knowledge \
