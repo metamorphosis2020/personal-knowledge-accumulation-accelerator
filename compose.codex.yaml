@@ -1,0 +1,18 @@
+services:
+  app:
+    environment:
+      AI_PROVIDER: codex
+
+  worker:
+    environment:
+      AI_PROVIDER: codex
+      CODEX_BRIDGE_SOCKET: /run/pkaa-codex/bridge.sock
+    group_add:
+      - "${CODEX_BRIDGE_GROUP:?Set CODEX_BRIDGE_GROUP in .env}"
+    volumes:
+      - type: bind
+        source: ${CODEX_BRIDGE_DIR:?Set CODEX_BRIDGE_DIR in .env}
+        target: /run/pkaa-codex
+        read_only: true
+        bind:
+          create_host_path: false

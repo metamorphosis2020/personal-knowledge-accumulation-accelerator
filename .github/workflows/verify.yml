@@ -1,0 +1,42 @@
+name: Verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check public files and history
+        run: python3 scripts/check_release.py --history
+      - name: Scan for credentials
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$PWD,target=/repo,readonly" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git --redact --log-opts=--all /repo
+      - name: Check Python and build the image
+        run: |
+          python3 -m compileall -q app integrations scripts tests
+          python3 scripts/init_config.py --port 18788
+          docker compose build
+      - name: Run isolated integration suites
+        run: |
+          docker compose -p pkaa-http up -d --no-build --wait app
+          export SMOKE_APP_PASSWORD
+          SMOKE_APP_PASSWORD="$(sed -n 's/^APP_PASSWORD=//p' .env)"
+          python3 tests/http_smoke.py http://127.0.0.1:18788
+          docker compose -p pkaa-http down --volumes
+          docker compose -p pkaa-ai up -d --no-build --wait app
+          docker compose -p pkaa-ai exec -T -e PYTHONPATH=/app app python - < tests/ai_revisions.py
+          docker compose -p pkaa-ai down --volumes
+          docker compose -p pkaa-images up -d --no-build --wait app
+          docker compose -p pkaa-images exec -T -e PYTHONPATH=/app app python - < tests/note_images.py
+          docker compose -p pkaa-images down --volumes

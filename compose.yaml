@@ -1,0 +1,71 @@
+x-ai-settings: &ai-settings
+  AI_AUTO_DELAY: ${AI_AUTO_DELAY:-60}
+  APP_TIMEZONE: ${APP_TIMEZONE:-UTC}
+
+name: personal-knowledge-accumulation-accelerator
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: knowledge
+      POSTGRES_USER: knowledge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knowledge -d knowledge"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  app:
+    image: personal-knowledge-accumulation-accelerator:local
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: knowledge
+      PGUSER: knowledge
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      APP_USERNAME: ${APP_USERNAME:-admin}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+      DATA_ROOT: /data
+      <<: *ai-settings
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HOST_PORT:-8788}:8000"
+    volumes:
+      - knowledge-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  worker:
+    image: personal-knowledge-accumulation-accelerator:local
+    pull_policy: never
+    restart: unless-stopped
+    command: ["flask", "--app", "app", "ai-worker"]
+    depends_on:
+      app:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    environment:
+      <<: *ai-settings
+      PGHOST: db
+      PGDATABASE: knowledge
+      PGUSER: knowledge
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      DATA_ROOT: /data
+      OPENAI_TUNNEL_SOCKET: ${OPENAI_TUNNEL_SOCKET:-}
+    volumes:
+      - knowledge-data:/data:ro
+volumes:
+  db-data:
+  knowledge-data:

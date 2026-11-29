@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "links"],
+  "properties": {
+    "summary": {"type": "string"},
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source_id", "target_id", "reason", "source_excerpt", "target_excerpt"],
+        "properties": {
+          "source_id": {"type": "string"},
+          "target_id": {"type": "string"},
+          "reason": {"type": "string"},
+          "source_excerpt": {"type": "string"},
+          "target_excerpt": {"type": "string"}
+        }
+      }
+    }
+  }
+}

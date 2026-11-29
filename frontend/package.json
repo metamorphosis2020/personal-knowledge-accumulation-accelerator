@@ -1,0 +1,21 @@
+{
+  "name": "personal-knowledge-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild main.js --bundle --minify --format=esm --outdir=../app/static/build --entry-names=main --splitting --loader:.svg=text && node notices.mjs"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.0.0",
+    "@tiptap/extension-image": "^3.0.0",
+    "@tiptap/extension-list": "^3.0.0",
+    "@tiptap/extension-table": "^3.0.0",
+    "@tiptap/markdown": "^3.0.0",
+    "@tiptap/starter-kit": "^3.0.0",
+    "force-graph": "^1.50.0",
+    "lucide": "npm:lucide-static@^0.577.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

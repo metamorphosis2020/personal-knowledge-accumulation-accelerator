@@ -1,0 +1,13 @@
+name: 问题反馈
+description: 使用合成数据报告可复现的问题
+body:
+  - type: markdown
+    attributes:
+      value: 提交前请移除私有地址、笔记、备份、账号信息和凭据。安全漏洞请使用仓库的私密报告入口。
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 问题、复现步骤和预期行为
+      description: 请提供提交版本，并用示例账号与样例数据复现。
+    validations:
+      required: true

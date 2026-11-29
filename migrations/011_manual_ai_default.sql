@@ -1,0 +1,1 @@
+ALTER TABLE users ALTER COLUMN ai_auto SET DEFAULT false;

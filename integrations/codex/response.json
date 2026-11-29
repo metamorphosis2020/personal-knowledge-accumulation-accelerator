@@ -1,0 +1,83 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "knowledge", "corrections", "links", "questions", "sources", "revision", "organization"],
+  "properties": {
+    "summary": {"type": "string"},
+    "knowledge": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "body", "reason", "folder", "source_urls"],
+        "properties": {
+          "title": {"type": "string"},
+          "body": {"type": "string"},
+          "reason": {"type": "string"},
+          "folder": {"type": "string"},
+          "source_urls": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["original", "correction", "replacement", "source_urls"],
+        "properties": {
+          "original": {"type": "string"},
+          "correction": {"type": "string"},
+          "replacement": {"type": "string"},
+          "source_urls": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target_id", "reason"],
+        "properties": {
+          "target_id": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "body", "reason", "source_urls"],
+      "properties": {
+        "title": {"type": "string"},
+        "body": {"type": "string"},
+        "reason": {"type": "string"},
+        "source_urls": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folder", "reason", "link_summary"],
+      "properties": {
+        "folder": {"type": "string"},
+        "reason": {"type": "string"},
+        "link_summary": {"type": "string"}
+      }
+    },
+    "questions": {"type": "array", "items": {"type": "string"}},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "excerpt"],
+        "properties": {
+          "url": {"type": "string"},
+          "excerpt": {"type": "string"}
+        }
+      }
+    }
+  }
+}
