@@ -6,7 +6,7 @@
     "build": "esbuild main.js --bundle --minify --format=esm --outdir=../app/static/build --entry-names=main --splitting --loader:.svg=text && node notices.mjs"
   },
   "dependencies": {
-    "@tiptap/core": "^3.0.0",
+    "@tiptap/core": "^3.35.1",
     "@tiptap/extension-image": "^3.0.0",
     "@tiptap/extension-list": "^3.0.0",
     "@tiptap/extension-table": "^3.0.0",
